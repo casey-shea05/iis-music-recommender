@@ -1,13 +1,8 @@
 # Evaluation Method
 
-<aside>
-🌷
-
 **Purpose:** the evaluation question, the method, the conditions, the fixed scenarios and what counts as a result, all written before any run. The results and their interpretation go in `findings.md` beside this file, and every number there cites a file in the repo-root `evaluation/` folder.
 
 **Regenerate with** `npm run evaluate` (the tool is `scripts/evaluate.ts`). It writes a new folder `evaluation/<date>-<commit>/` and prints its path.
-
-</aside>
 
 ## Question
 

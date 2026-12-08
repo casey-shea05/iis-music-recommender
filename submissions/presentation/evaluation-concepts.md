@@ -1,11 +1,6 @@
 # Evaluation Concepts Shortlist
 
-<aside>
-🌷
-
 **Purpose:** the context for choosing an evaluation for Assignment 3: IIS Week 1–7 concepts, the Amershi et al. guidelines, Lab 7, and how the reviewed papers evaluated their systems. Each entry gives a source and why it might fit. Grouped into six themes, each with one **anchor** to lead with. **No method is chosen here**; that is the next task.
-
-</aside>
 
 **Decisions that shaped this list**
 
