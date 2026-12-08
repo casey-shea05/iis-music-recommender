@@ -14,7 +14,9 @@ Outside `src/`:
   - `literature-review/`: the literature review and its research logs. `research-papers/` inside it is gitignored.
   - `presentation/`: the recorded presentation (Assignment 3). `brief-and-criteria.md` holds the brief and rubric; `sources/` (gitignored) holds the module material it draws on: the Amershi et al. paper, the Lab 7 task and the Week 11 finalisation guidance.
   - `report/`: the report, with `storyboards/` (and the Gemini prompts that made them), `screenshots/` of the built UI (`raw/` holds the captures, `flows/` the report's flow strips built from them by `build.py` and `render.sh`), and `diagram/` (the system and spine diagrams: each `.html` is the source, the `.png` goes in the report).
-- `scripts/`: the catalogue script (`npm run catalogue`). It writes `data/catalogue.json`, which is committed so the app runs without keys (rerunning the script replaces it with the runner's own data): only `src/main.tsx` imports it, and tests use `makeTrack` from `src/testFixtures.tsx`.
+- `scripts/`: the catalogue script (`npm run catalogue`) and the evaluation tool (`npm run evaluate`).
+  - The catalogue script writes `data/catalogue.json`, which is committed so the app runs without keys (rerunning the script replaces it with the runner's own data): only `src/main.tsx` and the evaluation tool read it, and tests use `makeTrack` from `src/testFixtures.tsx`.
+  - The evaluation tool (`evaluate.ts` for the files, `evaluation.ts` for the logic) runs the scenarios in `submissions/presentation/evaluation/method.md` on the app's own recommender and writes a new `evaluation/<date>-<commit>/` folder (`run.json`, `summary.md`), printing its path.
 
 ## UI verification
 

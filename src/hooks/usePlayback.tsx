@@ -6,8 +6,9 @@ import { connectPlayer, startLogIn, type ConnectedPlayer, type FallbackReason } 
 import type { Player } from '@/playback/player.ts'
 import type { ArtistRef, CatalogueTrack, Features } from '@/recommender/catalogue.ts'
 import { explain, type Explanation } from '@/recommender/scoring.ts'
+import { dislikeNowPlaying, type Steer } from '@/recommender/dislikeSequence.ts'
 import {
-  catalogueChooser, createQueue, dropExcluded, hasNext, hasPrevious, jumpToSkipping, next, nowPlaying, previous, recordHeard, remove, removeHeard, topUp, upNext,
+  catalogueChooser, createQueue, hasNext, hasPrevious, jumpToSkipping, next, nowPlaying, previous, recordHeard, topUp, upNext,
   type Chooser, type Queue,
 } from '@/recommender/queue.ts'
 
@@ -70,7 +71,7 @@ type ProviderProps = {
   /** Picks fresh tracks for Up next; defaults to catalogue file order. */
   chooser?: Chooser<CatalogueTrack>
   /** Swaps conflicting unheard Up next tracks for better ones after a dislike. Defaults to leaving the queue alone. */
-  steer?: (queue: Queue<CatalogueTrack>, heard: readonly CatalogueTrack[]) => Queue<CatalogueTrack>
+  steer?: Steer<CatalogueTrack>
   /** Swapped in tests; defaults to trying Spotify, then the fake engine. */
   connect?: () => Promise<ConnectedPlayer>
   /** Swapped in tests; defaults to the Spotify login from .env. */
@@ -219,14 +220,10 @@ export function PlaybackProvider({ tracks, profile, chooser, steer, connect, log
         if (index >= 0) moveCursorAndPlay(jumpToSkipping(queueRef.current, index, heard))
       },
       removeNowPlaying: (isExcluded) => {
-        const removed = nowPlaying(queueRef.current)
-        if (!removed) return
-        const current = isExcluded ? dropExcluded(queueRef.current, heard, isExcluded, choose) : queueRef.current
-        const heardAfter = removeHeard(heard, removed.id)
+        if (!nowPlaying(queueRef.current)) return
+        const { queue: after, heard: heardAfter } = dislikeNowPlaying(queueRef.current, heard, { choose, steer, isExcluded })
         setHeard(heardAfter)
-        const after = remove(current, current.cursor)
-        const filled = topUp(after, choose)
-        if (nowPlaying(filled)) return moveCursorAndPlay(steer ? steer(filled, heardAfter) : after)
+        if (nowPlaying(after)) return moveCursorAndPlay(after)
         // Nothing left to play: empty the queue and stop.
         queueRef.current = after
         setQueue(after)

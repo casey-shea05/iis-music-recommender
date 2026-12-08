@@ -6,10 +6,8 @@ import { PlaybackProvider, usePlayback } from '@/hooks/usePlayback.tsx'
 import type { ConnectedPlayer } from '@/playback/connectPlayer.ts'
 import { FakePlayer } from '@/playback/fakePlayer.ts'
 import type { CatalogueTrack } from '@/recommender/catalogue.ts'
-import { effects } from '@/recommender/dislikes.ts'
-import { catalogueChooser, type Queue } from '@/recommender/queue.ts'
-import { score } from '@/recommender/scoring.ts'
-import { swap } from '@/recommender/swap.ts'
+import { scoringSteer } from '@/recommender/dislikeSequence.ts'
+import { catalogueChooser } from '@/recommender/queue.ts'
 
 /** A catalogue track for tests. Only the fields a test cares about need setting. */
 export function makeTrack(overrides: Partial<CatalogueTrack> & { id: string }): CatalogueTrack {
@@ -63,9 +61,7 @@ function Playback({ tracks, ...props }: ComponentProps<typeof PlaybackProvider>)
   )
   // Scores against a profile of the default fixture features, so a track nearer them ranks higher.
   const steer = useMemo(
-    () => (queue: Queue<CatalogueTrack>, heard: readonly CatalogueTrack[]) =>
-      swap(queue, heard, effects(getDislikes()), isExcluded, tracks, (t, adj) =>
-        score(t, makeTrack({ id: 'profile' }).features, new Set(), adj)),
+    () => scoringSteer({ profile: { features: makeTrack({ id: 'profile' }).features, topArtists: [] }, tracks }, getDislikes, isExcluded),
     [tracks, getDislikes, isExcluded],
   )
   return <PlaybackProvider tracks={tracks} chooser={chooser} steer={steer} {...props} />
