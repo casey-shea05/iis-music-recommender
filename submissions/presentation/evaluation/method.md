@@ -84,7 +84,7 @@ In the consecutive version the dislikes fall on tracks 1, 2 and 3 (each dislike 
 
 The run file records the chip given at each step and its threshold's percentile, so how far each reason reaches can be checked.
 
-> **Amendment (8 December 2026, after a first run).** The first version of this scenario fixed the chips for each stack (Away: Too mellow, Too acoustic, Too slow; Toward: Too intense, Too electronic, Too fast) and assumed that a chip always pushes the same way relative to the profile. That does not match how the system works, because a reason is measured from the disliked track. Tracks 1 and 2 of a fresh session are more mellow and more acoustic than the profile, so in that version Too mellow and Too acoustic pushed towards the profile, and the "Away" stack mostly pushed towards it. The stacks were redefined as above and the evaluation was rerun; the first run was discarded. The pass marks did not change.
+> **Amendment (8 December 2026, after a first run).** The first version of this scenario fixed the chips for each stack (Away: Too mellow, Too acoustic, Too slow; Toward: Too intense, Too electronic, Too fast) and assumed that a chip always pushes the same way relative to the profile. That does not match how the system works, because a reason is measured from the disliked track. Tracks 1 and 2 of a fresh session are more mellow and more acoustic than the profile, so in that version Too mellow and Too acoustic pushed towards the profile. Hence the "Away" stack mostly ended up pushing towards it. The stacks were redefined as above and the evaluation was rerun; the first run was discarded. The pass marks did not change.
 
 ### S3-spaced: the same stacks, spread out (supplementary)
 
