@@ -9,7 +9,8 @@ Before adding or moving a file in `src/`, or importing across its folders, read 
 Outside `src/`:
 
 - `docs/PRD.md`: the design brief, covering requirements, known limitations and the rationale table.
-- `submissions/`: what gets handed in besides the code.
+- `evaluation/`: generated evaluation runs (Assignment 3), committed and never edited by hand. The interpretation of them lives in `submissions/presentation/evaluation/`.
+- `submissions/`: what gets handed in besides the code. It holds only what is written or made for hand-in; anything the system generates lives with the code.
   - `literature-review/`: the literature review and its research logs. `research-papers/` inside it is gitignored.
   - `presentation/`: the recorded presentation (Assignment 3). `brief-and-criteria.md` holds the brief and rubric; `sources/` (gitignored) holds the module material it draws on: the Amershi et al. paper, the Lab 7 task and the Week 11 finalisation guidance.
   - `report/`: the report, with `storyboards/` (and the Gemini prompts that made them), `screenshots/` of the built UI (`raw/` holds the captures, `flows/` the report's flow strips built from them by `build.py` and `render.sh`), and `diagram/` (the system and spine diagrams: each `.html` is the source, the `.png` goes in the report).
