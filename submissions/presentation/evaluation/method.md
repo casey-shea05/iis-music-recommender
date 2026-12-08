@@ -1,13 +1,8 @@
 # Evaluation Method
 
-<aside>
-🌷
-
 **Purpose:** the evaluation question, the method, the conditions, the fixed scenarios and what counts as a result, all written before any run. The results and their interpretation go in `findings.md` beside this file, and every number there cites a file in the repo-root `evaluation/` folder.
 
 **Regenerate with** `npm run evaluate` (the tool is `scripts/evaluate.ts`). It writes a new folder `evaluation/<date>-<commit>/` and prints its path.
-
-</aside>
 
 ## Question
 
@@ -72,24 +67,28 @@ For each of the first 10 tracks of a fresh session: play forward to that track w
 
 ### S3: stacked reasons and recovery (2 stacks)
 
-Three dislikes in one session, each on the track Now playing at that moment, with the three reasons on three different features so that all of them stay in effect together.
+Three dislikes in one session, each on the track Now playing at that moment, with the three reasons on three different features (intensity, then acoustic, then tempo) so that all of them stay in effect together.
 
-| Stack | Reasons, in order | What they ask for | Prediction |
-| --- | --- | --- | --- |
-| **Away** | Too mellow, Too acoustic, Too slow | more intense, less acoustic, faster: away from the profile | Closest fits appear and rise with each reason, because tracks that fit sit far from the profile and score low |
-| **Toward** | Too intense, Too electronic, Too fast | less intense, more acoustic, slower: toward the profile | Few or no Closest fits |
+A reason asks for one side of the disliked track's own value, so whether it pushes away from the taste profile or towards it depends on the disliked track, not on the chip. For example, if a track is more mellow than the profile, Too mellow on it ("more intense than this track") pushes towards the profile, and Too intense ("even more mellow than this track") pushes away from it. Each stack therefore fixes the direction, and the script picks the chip for each feature from the track being disliked.
 
-The stacks were chosen by reasoning about the taste profile, not by trying runs. In the consecutive version the dislikes fall on tracks 1, 2 and 3 (each dislike starts the next track). Closest fits are recorded after the first, second and third reason, which shows when over-steering begins (Lab 7: change one setting at a time). Then, in three separate runs from the state after the third reason, dislike 1, 2 or 3 is removed, as the Dislikes panel does, and the following are recorded:
+| Stack | On each feature, the chip that | Prediction |
+| --- | --- | --- |
+| **Away** | pushes away from the profile | Closest fits appear and rise with each reason. Every track that fits is further from the profile than the disliked track, so the recommender ranks it lower, and a track close to the profile that only slightly breaks a reason can still rank above it |
+| **Toward** | pushes towards the profile | Few or no Closest fits, because the tracks closest to the profile, which the recommender ranks highest, already fit |
+
+In the consecutive version the dislikes fall on tracks 1, 2 and 3 (each dislike starts the next track). Closest fits are recorded after the first, second and third reason, which shows when over-steering begins (Lab 7: change one setting at a time). Then, in three separate runs from the state after the third reason, dislike 1, 2 or 3 is removed, as the Dislikes panel does, and the following are recorded:
 
 - Closest fits before and after the removal. Removing a reason leaves fewer effects to conflict with, so this count **cannot rise by construction**; it is reported, not judged;
 - **replaced:** how many remaining Closest fits the removal swaps for a track that fits all the remaining reasons;
 - **leftover tracks:** reported, not judged.
 
-Each reason's threshold is the disliked track's own value, not the profile's, so the run file records each threshold's percentile. If track 1 is already very intense, Too mellow asks for little.
+The run file records the chip given at each step and its threshold's percentile, so how far each reason reaches can be checked.
+
+> **Amendment (8 December 2026, after a first run).** The first version of this scenario fixed the chips for each stack (Away: Too mellow, Too acoustic, Too slow; Toward: Too intense, Too electronic, Too fast) and assumed that a chip always pushes the same way relative to the profile. That does not match how the system works, because a reason is measured from the disliked track. Tracks 1 and 2 of a fresh session are more mellow and more acoustic than the profile, so in that version Too mellow and Too acoustic pushed towards the profile. Hence the "Away" stack mostly ended up pushing towards it. The stacks were redefined as above and the evaluation was rerun; the first run was discarded. The pass marks did not change.
 
 ### S3-spaced: the same stacks, spread out (supplementary)
 
-The same two stacks with one change: dislikes fall on tracks 1, 4 and 7, with two plain plays between them. Spacing is the only difference from S3, so any difference in the results comes from Up next moving on between reasons. This is a fixed stand-in for a natural session. Measures and prediction as in S3, with counts expected to differ somewhat.
+The same two stacks with one change: dislikes fall on tracks 1, 4 and 7, with two plain plays between them, and each chip is chosen from the track disliked there. Spacing is the only difference from S3, so any difference in the results comes from Up next moving on between reasons. This is a fixed stand-in for a natural session. Measures and prediction as in S3, with counts expected to differ somewhat.
 
 ### Override: two reasons on the same feature (supplementary, 8 runs)
 
@@ -122,7 +121,7 @@ Each run writes `evaluation/<date>-<commit>/`, committed and never edited by han
 - **`summary.md`**, generated, in this order:
   1. **Verdicts:** one line per pass mark, saying PASS or FAIL with the numbers behind it.
   2. **S1 table:** one row per chip plus a totals row, with fitting swaps, compromise swaps, kept, the shift in the feature's mean against the baseline, and fits in the next 10 tracks (reason against baseline). Results for each starting track stay in `run.json`.
-  3. **S3 table:** four rows (away and toward, consecutive and spaced), with Closest fits after 1, 2 and 3 reasons, then for each removal Closest fits after it, tracks replaced and leftover tracks.
+  3. **S3 table:** four rows (away and toward, consecutive and spaced), with the reasons given, Closest fits after 1, 2 and 3 reasons, then for each removal Closest fits after it, tracks replaced and leftover tracks.
   4. **Override table:** eight rows, with swapped-in tracks that fit the latest reason and the effects on that feature.
 
 Charts are not part of the evaluation output. Any charts for the presentation are made later from `run.json` and kept in `submissions/presentation/`.

@@ -1,11 +1,6 @@
 # Concepts Shortlist
 
-<aside>
-🌷
-
 **Purpose:** the IIS Week 1–4 concepts that can justify design decisions in the brief and the report's rationale table. Grouped into five themes that may become rationale rows. The report has room for roughly 6–8 concepts done properly, so each theme names one **anchor** concept to lead with.
-
-</aside>
 
 **Decisions that shaped this list**
 

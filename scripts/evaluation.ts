@@ -232,7 +232,23 @@ function runS1(catalogue: Catalogue): { baselines: S1Baseline[]; runs: S1Run[] }
 
 // ── S3 and S3-spaced: stacked reasons and recovery ───────────────────────────────────────────────────────────────
 
-const STACKS = { away: ['Too mellow', 'Too acoustic', 'Too slow'], toward: ['Too intense', 'Too electronic', 'Too fast'] } as const
+/**
+ * Each stack gives three reasons on these features, in this order. Which chip is given depends on the disliked track:
+ * a reason asks for one side of the track's own value, so it pushes away from the taste profile only when the profile
+ * lies on the other side. The away stack picks the chip whose side excludes the profile, the toward stack the chip
+ * whose side contains it.
+ */
+const STACK_FEATURES: FeatureName[] = ['energy', 'acousticness', 'tempo']
+type Stack = 'away' | 'toward'
+
+/** The chip on `feature` that pushes `stack` relative to the profile, measured from the disliked track's value. */
+export function chipFor(feature: FeatureName, stack: Stack, trackValue: number, profileValue: number): Chip {
+  // Asking for `higher` contains the profile when the profile sits above the track (a tie counts as above).
+  const toward: Direction = profileValue >= trackValue ? 'higher' : 'lower'
+  const direction: Direction = stack === 'toward' ? toward : toward === 'higher' ? 'lower' : 'higher'
+  return CHIPS.find((c) => c.feature === feature && c.direction === direction)!
+}
+
 /** Plain plays between dislikes: S3 dislikes tracks 1, 2 and 3; S3-spaced dislikes tracks 1, 4 and 7. */
 const PATTERNS = { consecutive: 0, spaced: 2 } as const
 
@@ -260,19 +276,20 @@ type S3Removal = {
   /** Up next tracks a swap brought in while the removed reason was in effect, still there after the removal. */
   leftover: string[]
 }
-type S3Run = { stack: keyof typeof STACKS; pattern: keyof typeof PATTERNS; steps: S3Step[]; removals: S3Removal[] }
+type S3Run = { stack: Stack; pattern: keyof typeof PATTERNS; steps: S3Step[]; removals: S3Removal[] }
 
-function runS3(catalogue: Catalogue, stack: keyof typeof STACKS, pattern: keyof typeof PATTERNS): S3Run {
+function runS3(catalogue: Catalogue, stack: Stack, pattern: keyof typeof PATTERNS): S3Run {
   const session = new Session(catalogue)
-  const steps: S3Step[] = STACKS[stack].map((label, i) => {
+  const steps: S3Step[] = STACK_FEATURES.map((feature, i) => {
     if (i > 0) for (let p = 0; p < PATTERNS[pattern]; p++) session.playNext()
     const track = session.trackNumber
     const disliked = session.nowPlaying
-    const swap = session.dislike([reasonOf(chip(label))])
+    const c = chipFor(feature, stack, disliked.features[feature], catalogue.profile.features[feature])
+    const swap = session.dislike([reasonOf(c)])
     return {
       track,
       disliked: snap(disliked),
-      threshold: threshold(catalogue, disliked, chip(label)),
+      threshold: threshold(catalogue, disliked, c),
       ...snapSwap(swap),
       outcomes: classify(swap, session.effects),
       broughtIn: swappedIn(swap).map((t) => t.id),
@@ -351,7 +368,7 @@ export type Results = {
 
 export const SCENARIOS = [
   { id: 'S1', description: `For each of the first ${S1_TRACKS} tracks of a fresh session, dislike it with each of the 8 feature chips (80 runs), plus one no-reason baseline per track.` },
-  { id: 'S3', description: 'Three stacked reasons on tracks 1, 2 and 3 (away: Too mellow, Too acoustic, Too slow; toward: Too intense, Too electronic, Too fast), then three branches each removing one dislike.' },
+  { id: 'S3', description: 'Three stacked reasons on tracks 1, 2 and 3, on intensity, acoustic and tempo in that order. Each chip is chosen from the disliked track so that it pushes away from the taste profile (away stack) or towards it (toward stack). Then three branches each remove one dislike.' },
   { id: 'S3-spaced', description: 'As S3, with the dislikes on tracks 1, 4 and 7.' },
   { id: 'Override', description: 'Dislike track 1 with one side of a chip pair and track 2 with the other, for all 4 features in both orders (8 runs).' },
 ]
@@ -460,6 +477,7 @@ export function summarise(run: RunFile): string {
 
   const s3Rows = results.s3.map((r) => [
     r.stack, `${r.pattern} (tracks ${r.steps.map((s) => s.track).join(', ')})`,
+    r.steps.map((s) => s.threshold.reason).join(', '),
     ...r.steps.map((s) => s.closestFits),
     ...r.removals.map((m) => `${m.closestFitsAfter} / ${m.replaced} / ${m.leftover.length}`),
   ])
@@ -491,9 +509,9 @@ ${table(['Chip', 'Fitting swaps', 'Compromise swaps', 'Kept', 'Shift in mean vs 
 
 ## S3: stacked reasons and recovery
 
-Closest fits are unheard Up next tracks (out of ${run.settings.upNextSize}) that go against at least one current effect. Each removal cell reads **Closest fits after the removal / replaced / leftover tracks**.
+Each stack gives reasons on intensity, acoustic and tempo, in that order, choosing each chip from the disliked track so that it pushes away from the taste profile (away) or towards it (toward). Closest fits are unheard Up next tracks (out of ${run.settings.upNextSize}) that go against at least one current effect. Each removal cell reads **Closest fits after the removal / replaced / leftover tracks**.
 
-${table(['Stack', 'Dislikes on', 'Closest fits after 1', 'after 2', 'after 3', 'Remove dislike 1', 'Remove dislike 2', 'Remove dislike 3'], s3Rows)}
+${table(['Stack', 'Dislikes on', 'Reasons given', 'Closest fits after 1', 'after 2', 'after 3', 'Remove dislike 1', 'Remove dislike 2', 'Remove dislike 3'], s3Rows)}
 
 ## Override: two reasons on the same feature
 
