@@ -1,5 +1,7 @@
 # Literature review source papers
 submissions/literature-review/research-papers
+# Presentation reference material (module readings, lab task, finalisation guidance)
+submissions/presentation/sources
 # Secrets and the catalogue script's lookup cache (data/catalogue.json is committed so the app runs without keys)
 data/catalogue-cache.json
 .env

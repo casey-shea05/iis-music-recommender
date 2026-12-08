@@ -4,8 +4,8 @@ Issues and tickets for this repo live in Jira, accessed through the Atlassian MC
 
 - Site: `casey-shea.atlassian.net` (cloudId `c4cd8566-8b65-4ea3-98e7-1cf605821cd0`)
 - Project key: `IIS`
-- Epics: `IIS-1` Discovery (done), `IIS-2` Refinement (done), `IIS-3` Build, `IIS-4` Test and iterate, `IIS-5` Write-up and submit.
-- Most implementation tickets belong under `IIS-3` (Build) and `IIS-4` (Test and iterate). Set the parent epic when creating a ticket.
+- Epics: `IIS-1` Discovery, `IIS-2` Refinement, `IIS-3` Build and `IIS-5` Project Report (all done), and `IIS-4` Project Presentation.
+- Presentation and evaluation tickets belong under `IIS-4`. Set the parent epic when creating a ticket.
 - Workflow statuses (all transitions are global, so any status can move to any other): `🌱 Backlog`, `🌷 Refinement`, `👩🏻‍💻 In Development`, `🔍 Testing`, `🚫 Blocked`, `✅ Done`. Status names include the emoji, so match them exactly.
 
 ## Conventions
