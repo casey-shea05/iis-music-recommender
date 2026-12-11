@@ -13,6 +13,10 @@ Outside `src/`:
 - `submissions/`: what gets handed in besides the code. It holds only what is written or made for hand-in; anything the system generates lives with the code.
   - `literature-review/`: the literature review and its research logs. `research-papers/` inside it is gitignored.
   - `presentation/`: the recorded presentation (Assignment 3). `brief-and-criteria.md` holds the brief and rubric; `sources/` (gitignored) holds the module material it draws on: the Amershi et al. paper, the Lab 7 task and the Week 11 finalisation guidance.
+    - `script.md`: the voiceover, one section per slide. Each section's **Slide:** line is the spec for that slide, and its notes trace every number to `evaluation/findings.md`.
+    - The slide deck is a Slides artifact on claude.ai (https://claude.ai/artifact/LfTMto8yYwFXEjBoSMj4Mn), with no local copy: read it there before changing it.
+    - `Video-Submission.mp4` (the submitted video) and `IIS Music Recommender – Final Presentation.pdf` (the deck exported from the artifact): the finished hand-in.
+    - `media/`: `clips/demo.mov` (the demo screen recording, with click times in `demo-cues.txt`) and `stills/` (frames from the same take, for the slides).
   - `report/`: the report, with `storyboards/` (and the Gemini prompts that made them), `screenshots/` of the built UI (`raw/` holds the captures, `flows/` the report's flow strips built from them by `build.py` and `render.sh`), and `diagram/` (the system and spine diagrams: each `.html` is the source, the `.png` goes in the report).
 - `scripts/`: the catalogue script (`npm run catalogue`) and the evaluation tool (`npm run evaluate`).
   - The catalogue script writes `data/catalogue.json`, which is committed so the app runs without keys (rerunning the script replaces it with the runner's own data): only `src/main.tsx` and the evaluation tool read it, and tests use `makeTrack` from `src/testFixtures.tsx`.
