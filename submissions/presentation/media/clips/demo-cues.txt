@@ -1,0 +1,9 @@
+0.0s  start: main screen, session history in Heard
+4.4s  click Expand player
+7.4s  Up next visible
+8.9s  click Too mellow
+11.7s  click Submit
+15.7s  swapped, toast
+17.2s  click Dislikes tab
+21.7s  click Remove dislike
+25.7s  end: leftover tracks still in Up next
